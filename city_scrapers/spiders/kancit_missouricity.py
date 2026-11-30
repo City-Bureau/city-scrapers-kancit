@@ -1297,6 +1297,8 @@ spider_configs = [
             "Parks & Recreation Board of Commissioners (inactive)",
         ],
         "classification": COMMISSION,
+        "is_main": True,
+        "agency_name": "Parks & Recreation Board of Commissioners - Kansas City",
     },
     {
         "class_name": "KancitSpider149",
