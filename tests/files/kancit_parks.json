@@ -1,0 +1,96 @@
+[
+    {
+        "Name": {
+            "label": "Parks & Recreation Board of Commissioners (inactive)",
+            "url": "https://clerk.kcmo.gov/DepartmentDetail.aspx?ID=2001"
+        },
+        "Meeting Date": "6/9/2026",
+        "Meeting Time": "12:30 PM",
+        "Meeting Location": "4600 East 63rd Trafficway",
+        "Location Main": "4600 East 63rd Trafficway",
+        "Location Notes": "",
+        "Agenda": {
+            "label": "Agenda",
+            "url": "https://clerk.kcmo.gov/View.ashx?M=A&ID=2001"
+        },
+        "iCalendar": {
+            "url": "https://clerk.kcmo.gov/View.ashx?M=IC&ID=2001"
+        }
+    },
+    {
+        "Name": {
+            "label": "Parks and Recreation Board of Commissioners",
+            "url": "https://clerk.kcmo.gov/DepartmentDetail.aspx?ID=2002"
+        },
+        "Meeting Date": "6/9/2026",
+        "Meeting Time": "12:30 PM",
+        "Meeting Location": "4600 East 63rd Trafficway",
+        "Location Main": "4600 East 63rd Trafficway",
+        "Location Notes": "",
+        "Agenda": {
+            "label": "Agenda",
+            "url": "https://clerk.kcmo.gov/View.ashx?M=A&ID=2002"
+        },
+        "iCalendar": {
+            "url": "https://clerk.kcmo.gov/View.ashx?M=IC&ID=2002"
+        }
+    },
+    {
+        "Name": {
+            "label": "Parks and Recreation Board of Commissioners",
+            "url": "https://clerk.kcmo.gov/DepartmentDetail.aspx?ID=2003"
+        },
+        "Meeting Date": "8/11/2026",
+        "Meeting Time": "2:00 PM",
+        "Meeting Location": "Parks and Recreation Administration Building, located at 4600 E. 63rd Street, Kansas City, Missouri 64130 https://us02web.zoom.us/j/84530222968",
+        "Location Main": "Parks and Recreation Administration Building, located at 4600 E. 63rd Street, Kansas City, Missouri 64130",
+        "Location Notes": "https://us02web.zoom.us/j/84530222968",
+        "Agenda": {
+            "label": "Agenda",
+            "url": "https://clerk.kcmo.gov/View.ashx?M=A&ID=2003"
+        },
+        "iCalendar": {
+            "url": "https://clerk.kcmo.gov/View.ashx?M=IC&ID=2003"
+        }
+    },
+    {
+        "Name": {
+            "label": "Parks & Recreation Board of Commissioners  (inactive)",
+            "url": "https://clerk.kcmo.gov/DepartmentDetail.aspx?ID=2004"
+        },
+        "Meeting Date": "11/17/2026",
+        "Meeting Time": "5:00 PM",
+        "Meeting Location": "",
+        "Location Main": "",
+        "Location Notes": "",
+        "iCalendar": {
+            "url": "https://clerk.kcmo.gov/View.ashx?M=IC&ID=2004"
+        }
+    },
+    {
+        "Name": {
+            "label": "Parks and Recreation Advisory Board",
+            "url": "https://clerk.kcmo.gov/DepartmentDetail.aspx?ID=2005"
+        },
+        "Meeting Date": "11/18/2026",
+        "Meeting Time": "5:00 PM",
+        "Meeting Location": "",
+        "iCalendar": {
+            "url": "https://clerk.kcmo.gov/View.ashx?M=IC&ID=2005"
+        }
+    },
+    {
+        "Name": {
+            "label": "Parks and Recreation Board of Commissioners",
+            "url": "https://clerk.kcmo.gov/DepartmentDetail.aspx?ID=2006"
+        },
+        "Meeting Date": "12/8/2026",
+        "Meeting Time": "",
+        "Meeting Location": "Hybrid",
+        "Location Main": "Hybrid",
+        "Location Notes": "",
+        "iCalendar": {
+            "url": "https://clerk.kcmo.gov/View.ashx?M=IC&ID=2006"
+        }
+    }
+]
