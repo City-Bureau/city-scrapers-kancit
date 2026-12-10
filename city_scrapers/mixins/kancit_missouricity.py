@@ -1,5 +1,6 @@
 import re
 from collections import defaultdict
+from datetime import datetime
 
 import scrapy
 from city_scrapers_core.items import Meeting
@@ -28,7 +29,9 @@ _WORD = r"(?:[A-Z][A-Za-z0-9.'’-]*|\d+(?i:st|nd|rd|th))"
 ADDRESS_RE = re.compile(
     r"(?<![\d.+-])\b\d{1,5}\s+"
     rf"(?:{_DIRECTION}\s+)?"
-    rf"(?:(?:{_WORD}\s+){{0,3}}?(?i:{_STREET_SUFFIX})\b\.?|(?i:{_BARE_STREETS})\b)"
+    # At least one word before the suffix, so "4407 Dr. Martin Luther King Jr.
+    # Blvd" isn't cut to "4407 Dr"; up to five words, optionally comma-separated
+    rf"(?:(?:{_WORD},?\s+){{1,5}}?(?i:{_STREET_SUFFIX})\b\.?|(?i:{_BARE_STREETS})\b)"
     # optional suite / unit
     r"(?:[,;]?\s*(?i:Suite|Ste\.?|#)\s*[A-Za-z0-9-]+(?:\s+St\b)?)?"
     # optional city / state / zip
@@ -44,6 +47,13 @@ VENUE_RE = re.compile(
     r"\b(?:Room|Floor|Hall|Cent(?:er|re)|Building|Suite|Ste|Headquarters|Towers?|"
     r"Offices?|Department|Library|Church|School|Airport|Chambers?|Auditorium|Lobby|"
     r"Museum|Station|Clinic|Hospital|Theat(?:er|re))\b",
+    re.IGNORECASE,
+)
+# "Closed Meeting", "CLOSED SESSION", "having duly voted to close its meeting". Not
+# "Any closed session may be held via..." or "Virtual Location for Closed Session",
+# which are notes on an open meeting.
+CLOSED_RE = re.compile(
+    r"(?<!\bany )(?<!\bfor )\bclosed\s+(?:session|meeting)\b|\bvoted\s+to\s+close\b",
     re.IGNORECASE,
 )
 VIRTUAL_RE = re.compile(
@@ -441,6 +451,14 @@ class KancitMissouricityMixin(LegistarSpider, metaclass=KancitMissouricityMixinM
             main = self._get_location_text(event)
         main_location = self._parse_location_text(main)
         if main_location and main_location != VIRTUAL_LOCATION:
+            if not main_location["address"]:
+                # A named venue whose street address is in the notes
+                notes_location = self._parse_location_text(notes)
+                if notes_location and notes_location["address"]:
+                    return {
+                        "name": main_location["name"],
+                        "address": notes_location["address"],
+                    }
             return main_location
         notes_location = self._parse_location_text(notes)
         if notes_location and notes_location != VIRTUAL_LOCATION:
@@ -448,8 +466,22 @@ class KancitMissouricityMixin(LegistarSpider, metaclass=KancitMissouricityMixinM
         return main_location or notes_location or dict(TBD_LOCATION)
 
     def legistar_start(self, item):
-        """Use midnight as the meeting time when none is listed."""
-        if item.get("Meeting Date") and not item.get("Meeting Time"):
+        """Use midnight as the meeting time when none is listed, and skip a row whose
+        date isn't a real date (e.g. "TBD"), which would make the core raise and stop
+        the rest of the page."""
+        start_date = item.get("Meeting Date")
+        if not start_date:
+            return None
+        try:
+            datetime.strptime(start_date, "%m/%d/%Y")
+        except ValueError:
+            self.logger.warning(
+                "Skipping %s row with invalid Meeting Date %r",
+                self._get_event_title(item),
+                start_date,
+            )
+            return None
+        if not item.get("Meeting Time"):
             item = {**item, "Meeting Time": "12:00 AM"}
         return super().legistar_start(item)
 
@@ -477,13 +509,16 @@ class KancitMissouricityMixin(LegistarSpider, metaclass=KancitMissouricityMixinM
                 start=start,
                 end=None,
                 all_day=False,
+                closed_to_public=bool(CLOSED_RE.search(location_text)),
                 time_notes=self.time_notes,
                 location=self._parse_location(event),
                 links=self.legistar_links(event),
                 source=self.legistar_source(event),
             )
 
-            meeting["status"] = self._get_status(meeting, text=location_text)
+            # The clerk sometimes marks a cancellation with "Canceled" as the time
+            status_text = f"{location_text} {event.get('Meeting Time') or ''}"
+            meeting["status"] = self._get_status(meeting, text=status_text)
             meeting["id"] = self._get_id(meeting)
 
             self._meetings_parsed += 1

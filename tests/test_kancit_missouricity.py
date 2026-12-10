@@ -5,7 +5,13 @@ from os.path import dirname, join
 from unittest.mock import MagicMock
 
 import pytest
-from city_scrapers_core.constants import CITY_COUNCIL, COMMISSION, PASSED, TENTATIVE
+from city_scrapers_core.constants import (
+    CANCELLED,
+    CITY_COUNCIL,
+    COMMISSION,
+    PASSED,
+    TENTATIVE,
+)
 from freezegun import freeze_time
 from scrapy import Request, signals
 from scrapy.http import HtmlResponse
@@ -46,6 +52,7 @@ def parsed_items(council_events):
 
 @pytest.fixture(scope="module")
 def parks_items(parks_events):
+    # Date the rows were modeled on the live calendar: three past, one upcoming
     with freeze_time("2026-11-30"):
         return list(KancitParksSpider().parse_legistar(parks_events))
 
@@ -135,9 +142,32 @@ def test_all_day(parsed_items, parks_items):
 # Agency whose meetings are split between an old and a new body name
 
 
-def test_parks_matches_all_bodies_and_dedupes(parks_items):
-    # 4 rows match the agency's bodies, one of them a duplicate of another
-    # (same start time under the old and new name); the unrelated body is skipped
+def test_parks_matches_all_bodies(parks_events):
+    """Rows under the old, new and double-spaced old names all match; the unrelated
+    body doesn't."""
+    parks = KancitParksSpider()
+    matched = [
+        e["iCalendar"]["url"][-4:] for e in parks_events if parks._is_agency_match(e)
+    ]
+    assert matched == ["2001", "2002", "2003", "2004", "2006"]
+
+
+def test_parks_dedupes_same_meeting_under_two_names(parks_events):
+    """Rows 2001 (old name) and 2002 (new name) both match and share a start, so only
+    the first one is emitted."""
+    june_rows = parks_events[:2]
+    assert [e["Meeting Date"] for e in june_rows] == ["6/9/2026", "6/9/2026"]
+    with freeze_time("2026-11-30"):
+        items = list(KancitParksSpider().parse_legistar(june_rows))
+    assert len(items) == 1
+    assert items[0]["start"] == datetime(2026, 6, 9, 12, 30)
+    assert [link["href"] for link in items[0]["links"]] == [
+        "https://clerk.kcmo.gov/View.ashx?M=A&ID=2001"
+    ]
+
+
+def test_parks_items(parks_items):
+    # Five rows match the agency and one is a duplicate, so four are emitted
     assert [item["start"] for item in parks_items] == [
         datetime(2026, 6, 9, 12, 30),
         datetime(2026, 8, 11, 14, 0),
@@ -232,7 +262,7 @@ def test_parse_location_cell(spider):
             {
                 "name": "10th Floor Committee Room, City Hall",
                 "address": CITY_HALL_ADDRESS,
-            },
+            },  # noqa
         ),
         (
             "1125 Locust Street",
@@ -274,10 +304,153 @@ def test_parse_location_cell(spider):
                 "address": "",
             },
         ),
+        # "Dr." at the start of a street name is not the suffix "Drive"
+        (
+            "KANSAS CITY ELECTION BOARD OFFICE, 4407 DR. MARTIN LUTHER KING, JR., "
+            "BLVD., (THE SHOPS ON BLUE PARKWAY), KANSAS CITY, MO 64130.",
+            {
+                "name": "KANSAS CITY ELECTION BOARD OFFICE",
+                "address": "4407 DR. MARTIN LUTHER KING, JR., BLVD, "
+                "KANSAS CITY, MO 64130",
+            },
+        ),
+        (
+            "National WWI Museum and Memorial, 2 Memorial Drive",
+            {
+                "name": "National WWI Museum and Memorial",
+                "address": "2 Memorial Drive, Kansas City, MO",
+            },
+        ),
+        # A date number followed by a suffix-like word is not an address
+        (
+            "SEPTEMBER   19    PLAZA LIBRARY -5 PM - 8 PM TRUMAN AUDITORIUM "
+            "4801 MAIN STREET KANSAS CITY, MO 64112",
+            {"name": "", "address": "4801 MAIN STREET KANSAS CITY, MO 64112"},
+        ),
     ],
 )
 def test_parse_location_text(text, expected, spider):
     assert spider._parse_location_text(text) == expected
+
+
+@pytest.mark.parametrize(
+    "main,notes,expected",
+    [
+        # A named venue whose street address is only in the notes
+        (
+            "Parks and Recreation Administration Building",
+            "4600 East 63rd Trafficway",
+            {
+                "name": "Parks and Recreation Administration Building",
+                "address": "4600 East 63rd Trafficway, Kansas City, MO",
+            },
+        ),
+        (
+            "4th Floor, Suite 404",
+            "City Hall - CREO Department",
+            {"name": "4th Floor, Suite 404", "address": CITY_HALL_ADDRESS},
+        ),
+        # A complete main location is kept ahead of virtual joining notes
+        (
+            "1125 Locust Street",
+            "Webinar Link: https://us02web.zoom.us/j/84530222968",
+            {"name": "", "address": "1125 Locust Street, Kansas City, MO"},
+        ),
+        # A name-only location stays as is when the notes have no address
+        (
+            "Health Department",
+            "https://us02web.zoom.us/j/84530222968",
+            {"name": "Health Department", "address": ""},
+        ),
+    ],
+)
+def test_parse_location_uses_notes_address(main, notes, expected, spider):
+    event = {"Location Main": main, "Location Notes": notes}
+    assert spider._parse_location(event) == expected
+
+
+def council_row(date="1/16/2026", time="9:00 AM", main="", notes=""):
+    """A calendar row for the Council spider."""
+    return {
+        "Name": {"label": "Council", "url": "https://clerk.kcmo.gov/x"},
+        "Meeting Date": date,
+        "Meeting Time": time,
+        "Location Main": main,
+        "Location Notes": notes,
+        "iCalendar": {"url": "https://clerk.kcmo.gov/View.ashx?M=IC&ID=1"},
+    }
+
+
+def parse_rows(*rows):
+    with freeze_time("2026-03-01"):
+        return list(KancitCouncilSpider().parse_legistar(list(rows)))
+
+
+def test_closed_to_public_default(parsed_items, parks_items):
+    assert all(item["closed_to_public"] is False for item in parsed_items)
+    assert all(item["closed_to_public"] is False for item in parks_items)
+
+
+@pytest.mark.parametrize(
+    "main,notes,expected",
+    [
+        ("Closed Meeting", "Claims Subcommittee", True),
+        ("Video Conference", "Claims Subcommittee - Closed meeting", True),
+        ("", "CLOSED SESSION", True),
+        ("Virtual Closed Session", "Video Conference", True),
+        (
+            "",
+            "Notice is hereby given that the Claims Subcommittee, having duly "
+            "voted to close its meeting, as authorized by Section 610.021",
+            True,
+        ),
+        # Notes on an open meeting that may have a closed part
+        (
+            "11th Floor Conference Room",
+            "Any closed session may be held via teleconference. "
+            "Link for Open Meeting Microsoft Teams",
+            False,
+        ),
+        (
+            "In-person Location: City Hall, 15th Floor Committee Room",
+            "Virtual Location for Closed Session: https://zoom.us/j/1",
+            False,
+        ),
+        ("Virtual Meeting", "You may join through the enclosed link", False),
+        ("1100 Walnut St", "EXECUTIVE COMMITTEE MEETING", False),
+    ],
+)
+def test_closed_to_public(main, notes, expected):
+    [item] = parse_rows(council_row(main=main, notes=notes))
+    assert item["closed_to_public"] is expected
+
+
+def test_canceled_meeting_time_marks_cancelled():
+    [item] = parse_rows(council_row(time="Canceled", main="11th Floor Conference room"))
+    assert item["status"] == CANCELLED
+    assert item["start"] == datetime(2026, 1, 16, 0, 0)
+
+
+@pytest.mark.parametrize("time", ["", "9:00 AM"])
+def test_invalid_date_skips_row_and_keeps_page(time, caplog):
+    """A row whose date isn't a real date is logged and skipped, and the rows and
+    next-page request after it are still yielded."""
+    pager = KancitCouncilSpider()
+    next_page = Request(CALENDAR_URL, callback=pager._parse_legistar_events_page)
+    pager._parse_legistar_events = lambda response: [
+        council_row(date="TBD", time=time),
+        council_row(date="1/23/2026", time="2:00 PM"),
+    ]
+    pager._parse_next_page = lambda response: iter([next_page])
+    response = HtmlResponse(url=CALENDAR_URL, body=b"", encoding="utf-8")
+    with freeze_time("2026-03-01"), caplog.at_level(logging.WARNING):
+        output = list(pager._parse_legistar_events_page(response))
+    assert [o["start"] for o in output if not isinstance(o, Request)] == [
+        datetime(2026, 1, 23, 14, 0)
+    ]
+    assert isinstance(output[-1], Request)
+    assert output[-1].url == next_page.url
+    assert "invalid Meeting Date 'TBD'" in caplog.text
 
 
 # Error reporting
