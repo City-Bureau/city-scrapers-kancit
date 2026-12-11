@@ -455,7 +455,7 @@ def test_invalid_date_skips_row_and_keeps_page(time, caplog):
 
 # Error reporting
 
-CALENDAR_URL = "https://clerk.kcmo.gov/Calendar.aspx"
+CALENDAR_URL = "https://kansascity.legistar.com/Calendar.aspx"
 
 
 def reported_errors(spider):

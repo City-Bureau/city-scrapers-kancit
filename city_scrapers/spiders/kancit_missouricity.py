@@ -9,7 +9,7 @@ from city_scrapers_core.constants import (
 from city_scrapers.mixins.kancit_missouricity import KancitMissouricityMixin
 
 # Configuration for each spider - 195 bodies from the Kansas City calendar
-# Source: https://clerk.kcmo.gov/Calendar.aspx (committee filter dropdown)
+# Source: https://kansascity.legistar.com/Calendar.aspx (committee filter dropdown)
 # `bodies` lists every Legistar body name whose meetings belong to the agency.
 # The clerk relabels retired body names with "(inactive)" but some still receive
 # meetings, so both the current and the relabeled names may be listed.

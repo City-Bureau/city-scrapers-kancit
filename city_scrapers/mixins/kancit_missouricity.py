@@ -140,7 +140,7 @@ class KancitMissouricityMixin(LegistarSpider, metaclass=KancitMissouricityMixinM
         self._meetings_parsed = 0
 
     timezone = "America/Chicago"
-    start_urls = ["https://clerk.kcmo.gov/Calendar.aspx"]
+    start_urls = ["https://kansascity.legistar.com/Calendar.aspx"]
 
     # Legistar calendar requires bypassing robots.txt
     custom_settings = {
