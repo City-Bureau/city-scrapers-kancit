@@ -500,6 +500,14 @@ class KancitMissouricityMixin(LegistarSpider, metaclass=KancitMissouricityMixinM
             item = {**item, "Meeting Time": "12:00 AM"}
         return super().legistar_start(item)
 
+    def legistar_source(self, item):
+        """The meeting's detail page. The core checks the body name first, and on
+        this calendar that is always a link to the body's page."""
+        details = item.get("Meeting Details")
+        if isinstance(details, dict) and details.get("url"):
+            return details["url"]
+        return super().legistar_source(item)
+
     def parse_legistar(self, events):
         """Parse events from Legistar calendar, filtering by agency bodies."""
         for event in events:

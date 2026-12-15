@@ -119,9 +119,16 @@ def test_location(parsed_items):
 
 def test_source(parsed_items):
     assert parsed_items[0]["source"] == (
-        "https://kansascity.legistar.com/DepartmentDetail.aspx?ID=43595"
-        "&GUID=1B48510D-ACF9-410D-AB56-5B087BBBB437"
+        "https://kansascity.legistar.com/MeetingDetail.aspx?ID=1379720"
+        "&GUID=A619F104-1C50-40A8-997B-2F3EEDCA3CD2&Options=info|&Search="
     )
+
+
+def test_source_without_meeting_details():
+    """Without a detail link, the source falls back to the body's page."""
+    row = {**council_row(), "Meeting Details": "Meeting\u00a0details"}
+    [item] = parse_rows(row)
+    assert item["source"] == "https://kansascity.legistar.com/x"
 
 
 def test_links(parsed_items):
