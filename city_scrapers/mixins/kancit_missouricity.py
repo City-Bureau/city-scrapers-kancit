@@ -56,6 +56,21 @@ CLOSED_RE = re.compile(
     r"(?<!\bany )(?<!\bfor )\bclosed\s+(?:session|meeting)\b|\bvoted\s+to\s+close\b",
     re.IGNORECASE,
 )
+# "Rescheduled" describing the event itself ("Announces Rescheduled Christmas
+# Luncheon"), not a notice that this meeting moved ("rescheduled to 2/1", "has been
+# rescheduled", "Meeting Rescheduled due to weather"). "Rescheduled from" is left to
+# the core, which treats it as the new meeting unless it reads "from X to Y".
+_MONTHS_DAYS = (
+    r"jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|january|february|march|"
+    r"april|june|july|august|september|october|november|december|monday|tuesday|"
+    r"wednesday|thursday|friday|saturday|sunday"
+)
+RESCHEDULED_EVENT_RE = re.compile(
+    r"(?<!been )(?<!was )(?<!is )(?<!are )(?<!were )\brescheduled\b"
+    r"(?=\s+(?!(?:to|for|from|until|till|on|at|due|by|and|or|"
+    rf"{_MONTHS_DAYS})\b)[a-z])",
+    re.IGNORECASE,
+)
 VIRTUAL_RE = re.compile(
     r"virtual|zoom|teams|web\s?ex|webinar|web conference|video\s?conference|"
     r"teleconference|conference call|facebook|call[- ]in|dial[- ]in",
@@ -516,9 +531,15 @@ class KancitMissouricityMixin(LegistarSpider, metaclass=KancitMissouricityMixinM
                 source=self.legistar_source(event),
             )
 
-            # The clerk sometimes marks a cancellation with "Canceled" as the time
-            status_text = f"{location_text} {event.get('Meeting Time') or ''}"
-            meeting["status"] = self._get_status(meeting, text=status_text)
+            # The clerk sometimes marks a cancellation with "Canceled" as the time.
+            # The location text is checked here instead of through the description,
+            # so the rescheduled exceptions apply to it.
+            status_text = RESCHEDULED_EVENT_RE.sub(
+                "", f"{location_text} {event.get('Meeting Time') or ''}"
+            )
+            meeting["status"] = self._get_status(
+                {**meeting, "description": ""}, text=status_text
+            )
             meeting["id"] = self._get_id(meeting)
 
             self._meetings_parsed += 1

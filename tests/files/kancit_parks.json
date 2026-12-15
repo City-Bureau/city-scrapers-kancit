@@ -1,96 +1,149 @@
 [
     {
         "Name": {
-            "label": "Parks & Recreation Board of Commissioners (inactive)",
-            "url": "https://clerk.kcmo.gov/DepartmentDetail.aspx?ID=2001"
-        },
-        "Meeting Date": "6/9/2026",
-        "Meeting Time": "12:30 PM",
-        "Meeting Location": "4600 East 63rd Trafficway",
-        "Location Main": "4600 East 63rd Trafficway",
-        "Location Notes": "",
-        "Agenda": {
-            "label": "Agenda",
-            "url": "https://clerk.kcmo.gov/View.ashx?M=A&ID=2001"
-        },
-        "iCalendar": {
-            "url": "https://clerk.kcmo.gov/View.ashx?M=IC&ID=2001"
-        }
-    },
-    {
-        "Name": {
             "label": "Parks and Recreation Board of Commissioners",
-            "url": "https://clerk.kcmo.gov/DepartmentDetail.aspx?ID=2002"
-        },
-        "Meeting Date": "6/9/2026",
-        "Meeting Time": "12:30 PM",
-        "Meeting Location": "4600 East 63rd Trafficway",
-        "Location Main": "4600 East 63rd Trafficway",
-        "Location Notes": "",
-        "Agenda": {
-            "label": "Agenda",
-            "url": "https://clerk.kcmo.gov/View.ashx?M=A&ID=2002"
-        },
-        "iCalendar": {
-            "url": "https://clerk.kcmo.gov/View.ashx?M=IC&ID=2002"
-        }
-    },
-    {
-        "Name": {
-            "label": "Parks and Recreation Board of Commissioners",
-            "url": "https://clerk.kcmo.gov/DepartmentDetail.aspx?ID=2003"
-        },
-        "Meeting Date": "8/11/2026",
-        "Meeting Time": "2:00 PM",
-        "Meeting Location": "Parks and Recreation Administration Building, located at 4600 E. 63rd Street, Kansas City, Missouri 64130 https://us02web.zoom.us/j/84530222968",
-        "Location Main": "Parks and Recreation Administration Building, located at 4600 E. 63rd Street, Kansas City, Missouri 64130",
-        "Location Notes": "https://us02web.zoom.us/j/84530222968",
-        "Agenda": {
-            "label": "Agenda",
-            "url": "https://clerk.kcmo.gov/View.ashx?M=A&ID=2003"
-        },
-        "iCalendar": {
-            "url": "https://clerk.kcmo.gov/View.ashx?M=IC&ID=2003"
-        }
-    },
-    {
-        "Name": {
-            "label": "Parks & Recreation Board of Commissioners  (inactive)",
-            "url": "https://clerk.kcmo.gov/DepartmentDetail.aspx?ID=2004"
-        },
-        "Meeting Date": "11/17/2026",
-        "Meeting Time": "5:00 PM",
-        "Meeting Location": "",
-        "Location Main": "",
-        "Location Notes": "",
-        "iCalendar": {
-            "url": "https://clerk.kcmo.gov/View.ashx?M=IC&ID=2004"
-        }
-    },
-    {
-        "Name": {
-            "label": "Parks and Recreation Advisory Board",
-            "url": "https://clerk.kcmo.gov/DepartmentDetail.aspx?ID=2005"
-        },
-        "Meeting Date": "11/18/2026",
-        "Meeting Time": "5:00 PM",
-        "Meeting Location": "",
-        "iCalendar": {
-            "url": "https://clerk.kcmo.gov/View.ashx?M=IC&ID=2005"
-        }
-    },
-    {
-        "Name": {
-            "label": "Parks and Recreation Board of Commissioners",
-            "url": "https://clerk.kcmo.gov/DepartmentDetail.aspx?ID=2006"
+            "url": "https://kansascity.legistar.com/DepartmentDetail.aspx?ID=45760&GUID=19D4929B-12C8-4895-AE84-71D23D2C5800"
         },
         "Meeting Date": "12/8/2026",
-        "Meeting Time": "",
-        "Meeting Location": "Hybrid",
-        "Location Main": "Hybrid",
-        "Location Notes": "",
         "iCalendar": {
-            "url": "https://clerk.kcmo.gov/View.ashx?M=IC&ID=2006"
-        }
+            "url": "https://kansascity.legistar.com/View.ashx?M=IC&ID=1473303&GUID=DBECB356-C0F2-41EC-B9D0-1ED14D3DD3DD"
+        },
+        "Meeting Time": "12:30 PM",
+        "Location Main": "4600 East 63rd Trafficway",
+        "Location Notes": "Members of the Board may participate in the meeting via link below.\nCitizens wishing to participate in the Board Meeting have the option of attending each meeting in person or may join the Board Meeting only through the link below.\nhttps://teams.microso",
+        "Meeting Location": {
+            "label": "4600 East 63rd Trafficway Members of the Board may participate in the meeting via link below.\nCitizens wishing to participate in the Board Meeting have the option of attending each meeting in person or may join the Board Meeting only through the link below.\n https://teams.microso",
+            "url": "https://teams.microso"
+        },
+        "Meeting Details": {
+            "label": "Meeting details",
+            "url": "https://kansascity.legistar.com/MeetingDetail.aspx?ID=1473303&GUID=DBECB356-C0F2-41EC-B9D0-1ED14D3DD3DD&Options=info|&Search="
+        },
+        "Agenda": "Not available",
+        "Agenda Packet": "Not available",
+        "Minutes": "Not available",
+        "Video": "Not available"
+    },
+    {
+        "Name": {
+            "label": "Parks & Recreation Board of Commissioners (inactive)",
+            "url": "https://kansascity.legistar.com/DepartmentDetail.aspx?ID=47634&GUID=96BB727D-9627-402B-9CC8-7B5D635650B4"
+        },
+        "Meeting Date": "11/17/2026",
+        "iCalendar": {
+            "url": "https://kansascity.legistar.com/View.ashx?M=IC&ID=1464334&GUID=2142CB8B-7252-434F-8859-91CEAA44FA2C"
+        },
+        "Meeting Time": "5:00 PM",
+        "Location Main": "Virtual",
+        "Location Notes": "Parks and Recreation Administration Building, located at 4600 E. 63rd Street, Kansas City, Missouri 64130. \n\nCitizens wishing to participate in the Board Meeting have the option of attending each meeting in person or may join the Board Meeting only thro",
+        "Meeting Location": "Virtual Parks and Recreation Administration Building, located at 4600 E. 63rd Street, Kansas City, Missouri 64130. \n\nCitizens wishing to participate in the Board Meeting have the option of attending each meeting in person or may join the Board Meeting only thro",
+        "Meeting Details": {
+            "label": "Meeting details",
+            "url": "https://kansascity.legistar.com/MeetingDetail.aspx?ID=1464334&GUID=2142CB8B-7252-434F-8859-91CEAA44FA2C&Options=info|&Search="
+        },
+        "Agenda": {
+            "label": "Board of Parks and Rec Agenda 11.17.2026",
+            "url": "https://kansascity.legistar.com/View.ashx?M=A&ID=1464334&GUID=2142CB8B-7252-434F-8859-91CEAA44FA2C"
+        },
+        "Agenda Packet": "Not available",
+        "Minutes": "Not available",
+        "Video": "Not available"
+    },
+    {
+        "Name": {
+            "label": "Board of Police Commissioners",
+            "url": "https://kansascity.legistar.com/DepartmentDetail.aspx?ID=45972&GUID=414D0FBF-6D73-42BE-9C61-AA0B5C29B289"
+        },
+        "Meeting Date": "11/17/2026",
+        "iCalendar": {
+            "url": "https://kansascity.legistar.com/View.ashx?M=IC&ID=1379715&GUID=365F7054-1D55-4CD5-8912-F1A4EB2173ED"
+        },
+        "Meeting Time": "9:30 AM",
+        "Location Main": "1125 Locust Street",
+        "Location Notes": "KCPD Headquarters, Community Room, 1125 Locust, Kansas City.",
+        "Meeting Location": "1125 Locust Street KCPD Headquarters, Community Room, 1125 Locust, Kansas City.",
+        "Meeting Details": {
+            "label": "Meeting details",
+            "url": "https://kansascity.legistar.com/MeetingDetail.aspx?ID=1379715&GUID=365F7054-1D55-4CD5-8912-F1A4EB2173ED&Options=info|&Search="
+        },
+        "Agenda": {
+            "label": "Nov 17 2026 open",
+            "url": "https://kansascity.legistar.com/View.ashx?M=A&ID=1379715&GUID=365F7054-1D55-4CD5-8912-F1A4EB2173ED"
+        },
+        "Agenda Packet": "Not available",
+        "Minutes": "Not available",
+        "Video": "Not available"
+    },
+    {
+        "Name": {
+            "label": "Parks and Recreation Board of Commissioners",
+            "url": "https://kansascity.legistar.com/DepartmentDetail.aspx?ID=45760&GUID=19D4929B-12C8-4895-AE84-71D23D2C5800"
+        },
+        "Meeting Date": "8/11/2026",
+        "iCalendar": {
+            "url": "https://kansascity.legistar.com/View.ashx?M=IC&ID=1435931&GUID=63E391B8-1DF5-47F7-8229-7A55FDB9218E"
+        },
+        "Meeting Time": "2:00 PM",
+        "Location Main": "4600 East 63rd Trafficway",
+        "Location Notes": "Included: 12:30 PM Workshop",
+        "Meeting Location": "4600 East 63rd Trafficway Included: 12:30 PM Workshop",
+        "Meeting Details": {
+            "label": "Meeting details",
+            "url": "https://kansascity.legistar.com/MeetingDetail.aspx?ID=1435931&GUID=63E391B8-1DF5-47F7-8229-7A55FDB9218E&Options=info|&Search="
+        },
+        "Agenda": {
+            "label": "Agenda",
+            "url": "https://kansascity.legistar.com/View.ashx?M=A&ID=1435931&GUID=63E391B8-1DF5-47F7-8229-7A55FDB9218E"
+        },
+        "Agenda Packet": "Not available",
+        "Minutes": "Not available",
+        "Video": "Not available"
+    },
+    {
+        "Name": {
+            "label": "Parks and Recreation Board of Commissioners",
+            "url": "https://kansascity.legistar.com/DepartmentDetail.aspx?ID=45760&GUID=19D4929B-12C8-4895-AE84-71D23D2C5800"
+        },
+        "Meeting Date": "6/9/2026",
+        "iCalendar": {
+            "url": "https://kansascity.legistar.com/View.ashx?M=IC&ID=1422652&GUID=EE49BD36-936B-4195-A33D-E043138EAC25"
+        },
+        "Meeting Time": "12:30 PM",
+        "Location Main": "",
+        "Location Notes": "Tuesday, June 9, 2026\n4600 East 63rd Trafficway",
+        "Meeting Location": "Tuesday, June 9, 2026\n4600 East 63rd Trafficway",
+        "Meeting Details": {
+            "label": "Meeting details",
+            "url": "https://kansascity.legistar.com/MeetingDetail.aspx?ID=1422652&GUID=EE49BD36-936B-4195-A33D-E043138EAC25&Options=info|&Search="
+        },
+        "Agenda": {
+            "label": "Agenda",
+            "url": "https://kansascity.legistar.com/View.ashx?M=A&ID=1422652&GUID=EE49BD36-936B-4195-A33D-E043138EAC25"
+        },
+        "Agenda Packet": "Not available",
+        "Minutes": "Not available",
+        "Video": "Not available"
+    },
+    {
+        "Name": {
+            "label": "Parks & Recreation Board of Commissioners (inactive)",
+            "url": "https://kansascity.legistar.com/DepartmentDetail.aspx?ID=47634&GUID=96BB727D-9627-402B-9CC8-7B5D635650B4"
+        },
+        "Meeting Date": "6/9/2026",
+        "iCalendar": {
+            "url": "https://kansascity.legistar.com/View.ashx?M=IC&ID=1422651&GUID=98B473EA-5E72-4249-939D-F1925079191E"
+        },
+        "Meeting Time": "12:30 PM",
+        "Location Main": "4600 East 63rd Trafficway\n12:30 P.M. Workshop\n2:00 P.M. BOARD MEETING",
+        "Location Notes": "",
+        "Meeting Location": "4600 East 63rd Trafficway\n12:30 P.M. Workshop\n2:00 P.M. BOARD MEETING",
+        "Meeting Details": {
+            "label": "Meeting details",
+            "url": "https://kansascity.legistar.com/MeetingDetail.aspx?ID=1422651&GUID=98B473EA-5E72-4249-939D-F1925079191E&Options=info|&Search="
+        },
+        "Agenda": "Not available",
+        "Agenda Packet": "Not available",
+        "Minutes": "Not available",
+        "Video": "Not available"
     }
 ]

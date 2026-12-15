@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 from datetime import datetime
 from os.path import dirname, join
 from unittest.mock import MagicMock
@@ -34,13 +35,15 @@ def load_events(filename):
 
 @pytest.fixture(scope="module")
 def council_events():
+    """Council rows from kansascity.legistar.com, January 2026."""
     return load_events("kancit_council.json")
 
 
 @pytest.fixture(scope="module")
 def parks_events():
-    """Parks Board rows under its old and new body names, including a duplicate
-    meeting, an empty location, a missing time and an unrelated body."""
+    """Parks Board rows from kansascity.legistar.com under its old ("(inactive)")
+    and new body names, including the 6/9/2026 meeting listed under both, plus an
+    unrelated body on the same date as one of them."""
     return load_events("kancit_parks.json")
 
 
@@ -52,7 +55,7 @@ def parsed_items(council_events):
 
 @pytest.fixture(scope="module")
 def parks_items(parks_events):
-    # Date the rows were modeled on the live calendar: three past, one upcoming
+    # Date the rows were taken from the live calendar: three past, one upcoming
     with freeze_time("2026-11-30"):
         return list(KancitParksSpider().parse_legistar(parks_events))
 
@@ -61,6 +64,10 @@ def parks_items(parks_events):
 def spider():
     """A spider for calling parsing helpers directly."""
     return KancitCouncilSpider()
+
+
+def legistar_id(event):
+    return re.search(r"ID=(\d+)", event["iCalendar"]["url"]).group(1)
 
 
 def test_count(parsed_items):
@@ -73,13 +80,16 @@ def test_title(parsed_items):
 
 def test_description(parsed_items):
     assert parsed_items[0]["description"] == (
-        "City Hall, 26th Floor, 414 E. 12th St., Kansas City, MO 64106"
+        "Council Chambers Webinar Link: https://us02web.zoom.us/s/89195928794"
     )
-    assert parsed_items[2]["description"] == "Zoom Virtual Meeting"
 
 
 def test_start(parsed_items):
-    assert parsed_items[0]["start"] == datetime(2026, 1, 16, 9, 0)
+    assert [item["start"] for item in parsed_items] == [
+        datetime(2026, 1, 29, 14, 0),
+        datetime(2026, 1, 15, 14, 0),
+        datetime(2026, 1, 8, 14, 0),
+    ]
 
 
 def test_end(parsed_items):
@@ -93,40 +103,44 @@ def test_time_notes(parsed_items, parks_items):
 
 
 def test_id(parsed_items):
-    assert parsed_items[0]["id"] == "kancit_034/202601160900/x/council"
+    assert parsed_items[0]["id"] == "kancit_034/202601291400/x/council"
 
 
 def test_status(parsed_items):
-    assert parsed_items[0]["status"] == PASSED
+    assert {item["status"] for item in parsed_items} == {PASSED}
 
 
 def test_location(parsed_items):
     assert parsed_items[0]["location"] == {
-        "name": "City Hall, 26th Floor",
-        "address": "414 E. 12th St., Kansas City, MO 64106",
-    }
-    assert parsed_items[1]["location"] == {
-        "name": "26th Floor, Council Chamber, City Hall",
+        "name": "Council Chambers, City Hall",
         "address": CITY_HALL_ADDRESS,
     }
-    assert parsed_items[2]["location"] == {"name": "Virtual", "address": ""}
 
 
 def test_source(parsed_items):
-    assert (
-        parsed_items[0]["source"] == "https://clerk.kcmo.gov/MeetingDetail.aspx?ID=1001"
+    assert parsed_items[0]["source"] == (
+        "https://kansascity.legistar.com/DepartmentDetail.aspx?ID=43595"
+        "&GUID=1B48510D-ACF9-410D-AB56-5B087BBBB437"
     )
 
 
 def test_links(parsed_items):
+    query = "ID=1379720&GUID=A619F104-1C50-40A8-997B-2F3EEDCA3CD2"
     assert parsed_items[0]["links"] == [
         {
-            "href": "https://clerk.kcmo.gov/View.ashx?M=A&ID=1001",
+            "href": f"https://kansascity.legistar.com/View.ashx?M=A&{query}",
             "title": "Agenda",
         },
         {
-            "href": "https://clerk.kcmo.gov/View.ashx?M=M&ID=1001",
+            "href": f"https://kansascity.legistar.com/View.ashx?M=M&{query}",
             "title": "Minutes",
+        },
+        {
+            "href": (
+                "https://kansascity.legistar.com/Video.aspx?Mode=Granicus"
+                "&ID1=14311&Mode2=Video"
+            ),
+            "title": "Video",
         },
     ]
 
@@ -139,41 +153,65 @@ def test_all_day(parsed_items, parks_items):
     assert all(item["all_day"] is False for item in parsed_items + parks_items)
 
 
+def test_no_time_starts_at_midnight():
+    [item] = parse_rows(council_row(date="1/16/2026", time=""))
+    assert item["start"] == datetime(2026, 1, 16, 0, 0)
+
+
+def test_empty_location():
+    [item] = parse_rows(council_row(main="", notes=""))
+    assert item["location"] == {"name": "TBD", "address": ""}
+    assert item["description"] == ""
+
+
 # Agency whose meetings are split between an old and a new body name
 
 
 def test_parks_matches_all_bodies(parks_events):
-    """Rows under the old, new and double-spaced old names all match; the unrelated
-    body doesn't."""
+    """Rows under the old and new names match; the unrelated body doesn't."""
     parks = KancitParksSpider()
-    matched = [
-        e["iCalendar"]["url"][-4:] for e in parks_events if parks._is_agency_match(e)
-    ]
-    assert matched == ["2001", "2002", "2003", "2004", "2006"]
+    matched = [legistar_id(e) for e in parks_events if parks._is_agency_match(e)]
+    assert matched == ["1473303", "1464334", "1435931", "1422652", "1422651"]
+
+
+def test_parks_matches_double_spaced_name(parks_events):
+    old_name_row = parks_events[1]
+    double_spaced = {
+        **old_name_row,
+        "Name": {
+            **old_name_row["Name"],
+            "label": "Parks & Recreation Board of Commissioners  (inactive)",
+        },
+    }
+    assert KancitParksSpider()._is_agency_match(double_spaced)
 
 
 def test_parks_dedupes_same_meeting_under_two_names(parks_events):
-    """Rows 2001 (old name) and 2002 (new name) both match and share a start, so only
-    the first one is emitted."""
-    june_rows = parks_events[:2]
+    """Rows 1422652 (new name) and 1422651 (old name) both match and share a start,
+    so only the first one is emitted."""
+    june_rows = parks_events[-2:]
+    assert [e["Name"]["label"] for e in june_rows] == [
+        "Parks and Recreation Board of Commissioners",
+        "Parks & Recreation Board of Commissioners (inactive)",
+    ]
     assert [e["Meeting Date"] for e in june_rows] == ["6/9/2026", "6/9/2026"]
     with freeze_time("2026-11-30"):
         items = list(KancitParksSpider().parse_legistar(june_rows))
     assert len(items) == 1
     assert items[0]["start"] == datetime(2026, 6, 9, 12, 30)
     assert [link["href"] for link in items[0]["links"]] == [
-        "https://clerk.kcmo.gov/View.ashx?M=A&ID=2001"
+        "https://kansascity.legistar.com/View.ashx?M=A&ID=1422652"
+        "&GUID=EE49BD36-936B-4195-A33D-E043138EAC25"
     ]
 
 
 def test_parks_items(parks_items):
     # Five rows match the agency and one is a duplicate, so four are emitted
     assert [item["start"] for item in parks_items] == [
-        datetime(2026, 6, 9, 12, 30),
-        datetime(2026, 8, 11, 14, 0),
+        datetime(2026, 12, 8, 12, 30),
         datetime(2026, 11, 17, 17, 0),
-        # no meeting time listed, falls back to the date
-        datetime(2026, 12, 8, 0, 0),
+        datetime(2026, 8, 11, 14, 0),
+        datetime(2026, 6, 9, 12, 30),
     ]
 
 
@@ -184,37 +222,37 @@ def test_parks_title_is_agency(parks_items):
 
 
 def test_parks_id(parks_items):
-    assert parks_items[0]["id"] == (
+    assert parks_items[-1]["id"] == (
         "kancit_148/202606091230/x/parks_and_recreation_board_of_commissioners"
     )
 
 
 def test_parks_location(parks_items):
-    assert parks_items[0]["location"] == {
+    trafficway = {
         "name": "",
         "address": "4600 East 63rd Trafficway, Kansas City, MO",
     }
+    assert parks_items[0]["location"] == trafficway
+    # "Virtual" in the main line, the building in the notes
     assert parks_items[1]["location"] == {
         "name": "Parks and Recreation Administration Building",
         "address": "4600 E. 63rd Street, Kansas City, Missouri 64130",
     }
-    assert parks_items[2]["location"] == {"name": "TBD", "address": ""}
+    assert parks_items[2]["location"] == trafficway
 
 
 def test_parks_description(parks_items):
-    assert parks_items[1]["description"] == (
-        "Parks and Recreation Administration Building, located at 4600 E. 63rd "
-        "Street, Kansas City, Missouri 64130 https://us02web.zoom.us/j/84530222968"
+    assert parks_items[2]["description"] == (
+        "4600 East 63rd Trafficway Included: 12:30 PM Workshop"
     )
-    assert parks_items[2]["description"] == ""
 
 
 def test_parks_status(parks_items):
     assert [item["status"] for item in parks_items] == [
-        PASSED,
-        PASSED,
-        PASSED,
         TENTATIVE,
+        PASSED,
+        PASSED,
+        PASSED,
     ]
 
 
@@ -232,7 +270,9 @@ def test_parse_location_cell(spider):
         "<br><em>Join: <a href='https://zoom.us/j/1'>https://zoom.us/j/1</a>"
         "</em></font></td></tr></table>"
     )
-    response = HtmlResponse(url="https://clerk.kcmo.gov", body=html, encoding="utf-8")
+    response = HtmlResponse(
+        url="https://kansascity.legistar.com", body=html, encoding="utf-8"
+    )
     main, notes = spider._parse_location_cell(response.css("td")[0])
     assert (
         main
@@ -372,12 +412,12 @@ def test_parse_location_uses_notes_address(main, notes, expected, spider):
 def council_row(date="1/16/2026", time="9:00 AM", main="", notes=""):
     """A calendar row for the Council spider."""
     return {
-        "Name": {"label": "Council", "url": "https://clerk.kcmo.gov/x"},
+        "Name": {"label": "Council", "url": "https://kansascity.legistar.com/x"},
         "Meeting Date": date,
         "Meeting Time": time,
         "Location Main": main,
         "Location Notes": notes,
-        "iCalendar": {"url": "https://clerk.kcmo.gov/View.ashx?M=IC&ID=1"},
+        "iCalendar": {"url": "https://kansascity.legistar.com/View.ashx?M=IC&ID=1"},
     }
 
 
@@ -429,6 +469,38 @@ def test_canceled_meeting_time_marks_cancelled():
     [item] = parse_rows(council_row(time="Canceled", main="11th Floor Conference room"))
     assert item["status"] == CANCELLED
     assert item["start"] == datetime(2026, 1, 16, 0, 0)
+
+
+@pytest.mark.parametrize(
+    "main,notes,expected",
+    [
+        # The new occurrence of a moved meeting
+        (
+            "Senior Citizens Advisory Council Announces Rescheduled Christmas Luncheon",
+            "",
+            TENTATIVE,
+        ),  # noqa
+        ("City Hall", "Rescheduled from 1/9/2026", TENTATIVE),
+        ("Rescheduled Meeting", "26th Floor, Council Chamber", TENTATIVE),
+        # Notices that this meeting is off
+        ("26th Floor, Council Chamber", "CANCELLED", CANCELLED),
+        ("City Hall", "Meeting rescheduled to 2/1/2026", CANCELLED),
+        ("City Hall", "This meeting has been rescheduled", CANCELLED),
+        ("City Hall", "Meeting Rescheduled due to weather", CANCELLED),
+        ("City Hall", "Rescheduled February 3, 2026", CANCELLED),
+        ("City Hall", "RESCHEDULED", CANCELLED),
+        ("City Hall", "Rescheduled from 1/9/2026 to 1/23/2026", CANCELLED),
+        ("City Hall", "Postponed", CANCELLED),
+    ],
+)
+def test_status_from_location(main, notes, expected):
+    with freeze_time("2026-01-01"):
+        [item] = KancitCouncilSpider().parse_legistar(
+            [council_row(main=main, notes=notes)]
+        )
+    assert item["status"] == expected
+    # The full text is kept in the description
+    assert item["description"] == " ".join(p for p in [main, notes] if p)
 
 
 @pytest.mark.parametrize("time", ["", "9:00 AM"])
